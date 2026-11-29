@@ -15,6 +15,7 @@ database.connect()
 
 app.set('view engine', 'ejs')       //setting penggunaan template engine untuk express
 app.set('views', './views_html')    //setting penggunaan folder untuk menyimpan file .ejs
+app.use( express.urlencoded({extended:false}))
 
 
 app.get('/', (req, res) => {
@@ -98,6 +99,16 @@ app.get('/karyawan/detail/:id_kry', async (req,res)=>{
         data_karyawan: await ambilData_1karyawan(id_kry),
         moment: moment
     })
+})
+
+app.get('/karyawan/tambah', (req,res)=>{
+    res.render('karyawan/form-tambah')
+})
+
+
+app.post('/karyawan/proses-insert', (req,res)=>{
+    // menangkap semua inputan yg dikirim dari browser/frontend
+    res.send(req.body)
 })
 
 

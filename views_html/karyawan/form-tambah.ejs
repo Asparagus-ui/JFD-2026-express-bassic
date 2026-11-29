@@ -1,0 +1,40 @@
+<style>
+    .mb10 {
+        margin-bottom: 10px;
+    }
+</style>
+
+<h1>Karyawan Baru</h1>
+<hr>
+
+<form action="/karyawan/proses-insert" method="post">
+
+    <div class="mb10">
+        <label>Nama</label>
+        <input type="text" name="add_nama">
+    </div>
+
+    <div class="mb10">
+        <label>NIK</label>
+        <input type="number" name="add_nik">
+    </div>
+
+    <div class="mb10">
+        <label>Gender</label>
+        <input type="radio" name="add_gender" id="gender_l" value="L"><label for="gender_l">Laki</label>
+        <input type="radio" name="add_gender" id="gender_p" value="P"><label for="gender_p">Perempuan</label>
+    </div>
+
+    <div class="mb10">
+        <label>Tanggal Lahir</label>
+        <input type="date" name="add_tanggal_lahir">
+    </div>
+
+    <div class="mb10">
+        <label>Alamat</label>
+        <textarea name="add_alamat"></textarea>
+    </div>
+
+    <button type="submit">Simpan</button>
+
+</form>
