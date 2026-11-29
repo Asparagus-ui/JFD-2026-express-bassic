@@ -1,3 +1,22 @@
 <h1>Halaman Profil Kami</h1><hr>
 <p>PT Bangun Abadi adalah perusahaan yg bergerak di bidang IT</p><br>
-<button style="background-color: chocolate;">simpan</button>
+
+Our People
+<hr>
+Tech Lead:
+<br>
+Nama: <%= techleadNama %> <br>
+<ol>
+    <% for (let i = 0; i < staff.length; i++) { %>
+        <li><%= staff[i].nama %></li>
+    <% } %>
+</ol>
+<pre>
+    <!-- untuk melihat isi data dari backend -->
+    <%= JSON.stringify(staff) %>
+</pre>
+
+<br><br>
+<button style="background-color: chocolate;">
+    simpan
+</button>
