@@ -15,7 +15,7 @@ database.connect()
 
 app.set('view engine', 'ejs')       //setting penggunaan template engine untuk express
 app.set('views', './views_html')    //setting penggunaan folder untuk menyimpan file .ejs
-app.use( express.urlencoded({extended:false}))
+app.use( express.urlencoded({extended:false}) )
 
 
 app.get('/', (req, res) => {
@@ -43,7 +43,7 @@ app.get('/profil', (req, res) => {
     res.render('biodata', {
         techleadNama: namaLengkap,
         staff: dataKaryawan,
-    }) 
+    })
 })
 
 
@@ -101,14 +101,52 @@ app.get('/karyawan/detail/:id_kry', async (req,res)=>{
     })
 })
 
+
 app.get('/karyawan/tambah', (req,res)=>{
     res.render('karyawan/form-tambah')
 })
 
 
-app.post('/karyawan/proses-insert', (req,res)=>{
+function insert_karyawan(req) {
+    let syntaxSQL = mysql.format(
+        `INSERT INTO karyawan SET ?`,
+        [{
+            // nama kolom sql: nama form di html
+            nama            : req.body.add_nama,
+            nik             : req.body.add_nik,
+            gender          : req.body.add_gender,
+            tanggal_lahir   : req.body.add_tanggal_lahir,
+            alamat          : req.body.add_alamat,
+        }]
+    )
+
+    return new Promise( function(resolve, reject) {
+        database.query(syntaxSQL, function(errorSQL, hasil) {
+            if (errorSQL) {
+                throw reject(errorSQL)
+            }
+            resolve(hasil)
+        })
+    })
+    database.end()
+}
+
+
+app.post('/karyawan/proses-insert', async (req,res)=>{
     // menangkap semua inputan yg dikirim dari browser/frontend
-    res.send(req.body)
+    // req.body
+    try {
+        
+        let proses_simpan = await insert_karyawan(req)
+        console.log(proses_simpan)
+        if (proses_simpan.affectedRows) {
+            res.redirect('/karyawan')
+        }
+    }
+    catch (error) {
+        console.log(error)
+        res.send('500, Internal Server Error')
+    }
 })
 
 
