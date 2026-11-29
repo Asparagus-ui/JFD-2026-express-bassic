@@ -1,3 +1,9 @@
+<style>
+    .p5 {
+        padding: 5px;
+    }
+</style>
+
 <h1>Data Karyawan PT Konoha Raya</h1>
 <hr>
 <table border="2">
@@ -6,17 +12,21 @@
             <th>#</th>
             <th>Nama</th>
             <th>NIK</th>
-            <th>gender</th>
+            <th>Aksi</th>
         </tr>
     </thead>
     <tbody>
         <% for( let i = 0; i < data_karyawan.length; i++ ) { %>
             <tr>
-                <td style="padding: 3px;"><%= i+1 %></td>
-                <td><%= data_karyawan[i].nama %></td>
-                <td><%= data_karyawan[i].nik %></td>
-                <td><%= data_karyawan[i].gender %></td>
+                <td class="p5"><%= i+1 %></td>
+                <td class="p5"><%= data_karyawan[i].nama %></td>
+                <td class="p5"><%= data_karyawan[i].nik %></td>
+                <td class="p5"><a href="/karyawan/detail/<%= data_karyawan[i].id %>"><button>Profil</button></a></td>
             </tr>
         <% } %>
     </tbody>
 </table>
+<br>
+<a href="/main">
+    <button>Beranda</button>
+</a>
