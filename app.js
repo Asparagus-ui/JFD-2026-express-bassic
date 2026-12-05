@@ -3,14 +3,13 @@ const app = express()
 const port = 3000
 const moment = require('moment')
 moment.locale('id')
-const mysql = require('mysql2')
-const database = mysql.createConnection({
-    host: 'localhost',
-    user: 'root',
-    password: '',
-    database: 'jfd_batch 1'
-})
-database.connect()
+
+
+let m_karyawan      = require('./models/m_karyawan')
+let m_posisi       = require('./models/m_posisi')
+let m_departemen    = require('./models/m_departemen')
+let m_agama         = require('./models/m_agama')
+
 
 
 app.set('view engine', 'ejs')       //setting penggunaan template engine untuk express
@@ -47,52 +46,16 @@ app.get('/profil', (req, res) => {
 })
 
 
-function ambilData_karyawan() {
-    return new Promise( function(resolve, reject) {
-        database.query("SELECT * FROM karyawan", function(errorSQL, hasil) {
-            if (errorSQL) {
-                throw reject(errorSQL)
-            }
-            resolve(hasil)
-        })
-    })
-    database.end()
-}
-
 
 app.get('/karyawan', async (req, res)=>{
     res.render('karyawan/main', {
-        data_karyawan: await ambilData_karyawan(),
+        data_karyawan: await m_karyawan.ambilData_karyawan(),
         req: req,
     })
 })
 
 
-function ambilData_1karyawan(id_kry) {
-    let syntaxSQL = mysql.format(
-        `SELECT
-            karyawan.*,
-            posisi.nama as jabatan_nama,
-            departemen.nama as section_nama,
-            agama.nama as agama_nama
-        FROM karyawan
-        LEFT JOIN posisi ON posisi.id = karyawan.jabatan_id
-        LEFT JOIN departemen ON departemen.id = karyawan.section_id
-        LEFT JOIN agama ON agama.id = karyawan.agama_id
-        WHERE karyawan.id = ?`,
-        [id_kry]
-    )
 
-    return new Promise( function(resolve, reject) {
-        database.query(syntaxSQL, function(errorSQL, hasil) {
-            if (errorSQL) {
-                throw reject(errorSQL)
-            }
-            resolve(hasil)
-        })
-    })
-    database.end()
-}
 
 
 app.get('/karyawan/detail/:id_kry', async (req,res)=>{
@@ -103,9 +66,9 @@ app.get('/karyawan/detail/:id_kry', async (req,res)=>{
         res.send('<h1>404, parameter tidak dikenali</h1>')
         return
     }
-
+    
     res.render('karyawan/profil', {
-        data_karyawan: await ambilData_1karyawan(id_kry),
+        data_karyawan: await m_karyawan.ambilData_1karyawan(id_kry),
         moment: moment
     })
 })
@@ -115,88 +78,12 @@ app.get('/karyawan/tambah', async (req,res)=>{
     // ambil data dari table jabatan
 
     res.render('karyawan/form-tambah', {
-        listJabatan: await ambilJabatan(),
-        listDepartemen: await ambilDepartemen(),
-        listAgama: await ambilAgama(),
+        listJabatan: await m_posisi.ambilJabatan(),
+        listDepartemen: await m_departemen.ambilDepartemen(),
+        listAgama: await m_agama.ambilAgama(),
     })
 })
 
-
-function ambilJabatan() {
-    let syntaxSQL = mysql.format(
-        `SELECT * FROM posisi`
-    )
-
-    return new Promise( function(resolve, reject) {
-        database.query(syntaxSQL, function(errorSQL, hasil) {
-            if (errorSQL) {
-                throw reject(errorSQL)
-            }
-            resolve(hasil)
-        })
-    })
-    database.end()
-}
-
-function ambilDepartemen() {
-    let syntaxSQL = mysql.format(
-        `SELECT * FROM departemen`
-    )
-
-    return new Promise( function(resolve, reject) {
-        database.query(syntaxSQL, function(errorSQL, hasil) {
-            if (errorSQL) {
-                throw reject(errorSQL)
-            }
-            resolve(hasil)
-        })
-    })
-    database.end()
-}
-
-function ambilAgama() {
-    let syntaxSQL = mysql.format(
-        `SELECT * FROM agama`
-    )
-
-    return new Promise( function(resolve, reject) {
-        database.query(syntaxSQL, function(errorSQL, hasil) {
-            if (errorSQL) {
-                throw reject(errorSQL)
-            }
-            resolve(hasil)
-        })
-    })
-    database.end()
-}
-
-
-function insert_karyawan(req) {
-    let syntaxSQL = mysql.format(
-        `INSERT INTO karyawan SET ?`,
-        [{
-            // nama kolom sql: nama form di html
-            nama            : req.body.add_nama,
-            nik             : req.body.add_nik,
-            gender          : req.body.add_gender,
-            tanggal_lahir   : req.body.add_tanggal_lahir,
-            alamat          : req.body.add_alamat,
-            jabatan_id      : req.body.add_jabatan,
-            section_id      : req.body.add_departemen,
-            agama_id        : req.body.add_agama,
-        }]
-    )
-
-    return new Promise( function(resolve, reject) {
-        database.query(syntaxSQL, function(errorSQL, hasil) {
-            if (errorSQL) {
-                throw reject(errorSQL)
-            }
-            resolve(hasil)
-        })
-    })
-    database.end()
-}
 
 
 app.post('/karyawan/proses-insert', async (req,res)=>{
@@ -207,7 +94,7 @@ app.post('/karyawan/proses-insert', async (req,res)=>{
         if (!req.body.add_nama) {
             return res.send('nama wajib diisi')
         }
-        let proses_simpan = await insert_karyawan(req)
+        let proses_simpan = await m_karyawan.insert_karyawan(req)
         console.log(proses_simpan)
         if (proses_simpan.affectedRows) {
             let msg = `Berhasil menambahkan karyawan baru ${req.body.add_nama}`
@@ -233,7 +120,7 @@ app.get('/karyawan/hapus/:id_kry', async (req, res)=>{
     // jika id_kry adalah angka/number
     try {
         // proses hapus
-        let proses_hapus = await hapus_1karyawan(id_kry)
+        let proses_hapus = await m_karyawan.hapus_1karyawan(id_kry)
         if (proses_hapus.affectedRows) {
             let msg = `Berhasil hapus karyawan`
             res.redirect(`/karyawan?notif=${msg}`)
@@ -245,23 +132,6 @@ app.get('/karyawan/hapus/:id_kry', async (req, res)=>{
 })
 
 
-function hapus_1karyawan(id_kry) {
-    let syntaxSQL = mysql.format(
-        `DELETE FROM karyawan 
-        WHERE id = ?`,
-        [id_kry]
-    )
-
-    return new Promise( function(resolve, reject) {
-        database.query(syntaxSQL, function(errorSQL, hasil) {
-            if (errorSQL) {
-                throw reject(errorSQL)
-            }
-            resolve(hasil)
-        })
-    })
-    database.end()
-}
 
 
 
