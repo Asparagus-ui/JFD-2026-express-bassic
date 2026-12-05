@@ -35,9 +35,36 @@
         <textarea name="add_alamat"></textarea>
     </div>
 
+    <div class="mb10">
+        <label>Jabatan</label>
+        <select name="add_jabatan">
+            <option value="">-- pilih --</option>
+            <% for( let i = 0; i < listJabatan.length; i++ ) { %>
+                <option value="<%= listJabatan[i].id %>"><%= listJabatan[i].nama %></option>
+            <% } %>
+        </select>
+    </div>
+
+    <div class="mb10">
+        <label>Departemen</label>
+        <select name="add_departemen">
+            <option value="">-- pilih --</option>
+            <% for( let i = 0; i < listDepartemen.length; i++ ) { %>
+                <option value="<%= listDepartemen[i].id %>"><%= listDepartemen[i].nama %></option>
+            <% } %>
+        </select>
+    </div>
+
+    <div class="mb10">
+        <label>Agama</label>
+        <select name="add_agama">
+            <option value="">-- pilih --</option>
+            <% for( let i = 0; i < listAgama.length; i++ ) { %>
+                <option value="<%= listAgama[i].id %>"><%= listAgama[i].nama %></option>
+            <% } %>
+        </select>
+    </div>
+
     <button type="submit">Simpan</button>
 
 </form>
-<a href="/karyawan">
-    <button>Data Karyawan</button>
-</a>

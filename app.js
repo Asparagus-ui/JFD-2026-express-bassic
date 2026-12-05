@@ -70,8 +70,16 @@ app.get('/karyawan', async (req, res)=>{
 
 function ambilData_1karyawan(id_kry) {
     let syntaxSQL = mysql.format(
-        `SELECT * FROM karyawan 
-        WHERE id = ?`,
+        `SELECT
+            karyawan.*,
+            posisi.nama as jabatan_nama,
+            departemen.nama as section_nama,
+            agama.nama as agama_nama
+        FROM karyawan
+        LEFT JOIN posisi ON posisi.id = karyawan.jabatan_id
+        LEFT JOIN departemen ON departemen.id = karyawan.section_id
+        LEFT JOIN agama ON agama.id = karyawan.agama_id
+        WHERE karyawan.id = ?`,
         [id_kry]
     )
 
@@ -103,9 +111,64 @@ app.get('/karyawan/detail/:id_kry', async (req,res)=>{
 })
 
 
-app.get('/karyawan/tambah', (req,res)=>{
-    res.render('karyawan/form-tambah')
+app.get('/karyawan/tambah', async (req,res)=>{
+    // ambil data dari table jabatan
+
+    res.render('karyawan/form-tambah', {
+        listJabatan: await ambilJabatan(),
+        listDepartemen: await ambilDepartemen(),
+        listAgama: await ambilAgama(),
+    })
 })
+
+
+function ambilJabatan() {
+    let syntaxSQL = mysql.format(
+        `SELECT * FROM posisi`
+    )
+
+    return new Promise( function(resolve, reject) {
+        database.query(syntaxSQL, function(errorSQL, hasil) {
+            if (errorSQL) {
+                throw reject(errorSQL)
+            }
+            resolve(hasil)
+        })
+    })
+    database.end()
+}
+
+function ambilDepartemen() {
+    let syntaxSQL = mysql.format(
+        `SELECT * FROM departemen`
+    )
+
+    return new Promise( function(resolve, reject) {
+        database.query(syntaxSQL, function(errorSQL, hasil) {
+            if (errorSQL) {
+                throw reject(errorSQL)
+            }
+            resolve(hasil)
+        })
+    })
+    database.end()
+}
+
+function ambilAgama() {
+    let syntaxSQL = mysql.format(
+        `SELECT * FROM agama`
+    )
+
+    return new Promise( function(resolve, reject) {
+        database.query(syntaxSQL, function(errorSQL, hasil) {
+            if (errorSQL) {
+                throw reject(errorSQL)
+            }
+            resolve(hasil)
+        })
+    })
+    database.end()
+}
 
 
 function insert_karyawan(req) {
@@ -118,6 +181,9 @@ function insert_karyawan(req) {
             gender          : req.body.add_gender,
             tanggal_lahir   : req.body.add_tanggal_lahir,
             alamat          : req.body.add_alamat,
+            jabatan_id      : req.body.add_jabatan,
+            section_id      : req.body.add_departemen,
+            agama_id        : req.body.add_agama,
         }]
     )
 
@@ -137,6 +203,10 @@ app.post('/karyawan/proses-insert', async (req,res)=>{
     // menangkap semua inputan yg dikirim dari browser/frontend
     // req.body
     try {
+        // validasi manual dari sini
+        if (!req.body.add_nama) {
+            return res.send('nama wajib diisi')
+        }
         let proses_simpan = await insert_karyawan(req)
         console.log(proses_simpan)
         if (proses_simpan.affectedRows) {
