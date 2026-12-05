@@ -5,8 +5,13 @@
 </style>
 
 <h1>Data Karyawan PT Konoha Raya</h1>
-<hr>
 
+<% if (req.query.notif) { %>
+    <span style="background-color: lightgreen; padding: 5px;">
+        &#x2705; <%= req.query.notif %>
+    </span>
+<% } %>
+<hr>
 <a href="/karyawan/tambah">
     <button>+ karyawan baru</button>
 </a>
@@ -32,7 +37,3 @@
         <% } %>
     </tbody>
 </table>
-<br>
-<a href="/karyawan/">
-    <button>Beranda</button>
-</a>

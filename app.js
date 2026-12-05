@@ -10,6 +10,7 @@ const database = mysql.createConnection({
     password: '',
     database: 'jfd_batch 1'
 })
+
 database.connect()
 
 
@@ -62,7 +63,8 @@ function ambilData_karyawan() {
 
 app.get('/karyawan', async (req, res)=>{
     res.render('karyawan/main', {
-        data_karyawan: await ambilData_karyawan()
+        data_karyawan: await ambilData_karyawan(),
+        req: req,
     })
 })
 
@@ -133,6 +135,7 @@ function insert_karyawan(req) {
 
 
 app.post('/karyawan/proses-insert', async (req,res)=>{
+
     // menangkap semua inputan yg dikirim dari browser/frontend
     // req.body
     try {
@@ -140,7 +143,8 @@ app.post('/karyawan/proses-insert', async (req,res)=>{
         let proses_simpan = await insert_karyawan(req)
         console.log(proses_simpan)
         if (proses_simpan.affectedRows) {
-            res.redirect('/karyawan')
+            let msg = `Berhasil menambakan karyawan baru ${req.body.add_nama}`
+            res.redirect(`/karyawan?notif=${msg}`)
         }
     }
     catch (error) {
