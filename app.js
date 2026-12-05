@@ -10,7 +10,6 @@ const database = mysql.createConnection({
     password: '',
     database: 'jfd_batch 1'
 })
-
 database.connect()
 
 
@@ -135,15 +134,13 @@ function insert_karyawan(req) {
 
 
 app.post('/karyawan/proses-insert', async (req,res)=>{
-
     // menangkap semua inputan yg dikirim dari browser/frontend
     // req.body
     try {
-        
         let proses_simpan = await insert_karyawan(req)
         console.log(proses_simpan)
         if (proses_simpan.affectedRows) {
-            let msg = `Berhasil menambakan karyawan baru ${req.body.add_nama}`
+            let msg = `Berhasil menambahkan karyawan baru ${req.body.add_nama}`
             res.redirect(`/karyawan?notif=${msg}`)
         }
     }
@@ -152,6 +149,50 @@ app.post('/karyawan/proses-insert', async (req,res)=>{
         res.send('500, Internal Server Error')
     }
 })
+
+
+app.get('/karyawan/hapus/:id_kry', async (req, res)=>{
+    let id_kry = req.params.id_kry
+
+    // cek jika id_kry bukan angka/number
+    if (isNaN(id_kry)) {
+        res.send('<h1>404, parameter tidak dikenali</h1>')
+        return
+    }
+
+    // jika id_kry adalah angka/number
+    try {
+        // proses hapus
+        let proses_hapus = await hapus_1karyawan(id_kry)
+        if (proses_hapus.affectedRows) {
+            let msg = `Berhasil hapus karyawan`
+            res.redirect(`/karyawan?notif=${msg}`)
+        }
+    } catch (error) {
+        console.log(error)
+        res.send('500, Internal Server Error')
+    }
+})
+
+
+function hapus_1karyawan(id_kry) {
+    let syntaxSQL = mysql.format(
+        `DELETE FROM karyawan 
+        WHERE id = ?`,
+        [id_kry]
+    )
+
+    return new Promise( function(resolve, reject) {
+        database.query(syntaxSQL, function(errorSQL, hasil) {
+            if (errorSQL) {
+                throw reject(errorSQL)
+            }
+            resolve(hasil)
+        })
+    })
+    database.end()
+}
+
 
 
 app.listen(port, () => {
