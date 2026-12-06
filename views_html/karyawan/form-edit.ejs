@@ -1,0 +1,76 @@
+<style>
+    .mb10 {
+        margin-bottom: 10px;
+    }
+</style>
+
+<h1>Edit Karyawan</h1>
+<hr>
+
+<form action="/karyawan/proses-update" method="post">
+
+    <div class="mb10">
+        <label>Nama</label>
+        <input type="text" name="add_nama" value="<%= data_karyawan[0].nama %>">
+    </div>
+
+    <div class="mb10">
+        <label>NIK</label>
+        <input type="number" name="add_nik" value="<%= data_karyawan[0].nik %>">
+    </div>
+
+    <div class="mb10">
+        <label>Gender</label>
+        <input type="radio" name="add_gender" id="gender_l" value="L" <%= (data_karyawan[0].gender == 'L') ? 'checked' : '' %>><label for="gender_l">Laki</label>
+        <input type="radio" name="add_gender" id="gender_p" value="P" <%= (data_karyawan[0].gender == 'P') ? 'checked' : '' %>><label for="gender_p">Perempuan</label>
+    </div>
+
+    <div class="mb10">
+        <label>Tanggal Lahir</label>
+        <input type="date" name="add_tanggal_lahir" value="<%= moment(data_karyawan[0].tanggal_lahir).format('YYYY-MM-DD') %>">
+    </div>
+
+    <div class="mb10">
+        <label>Alamat</label>
+        <textarea name="add_alamat"><%= data_karyawan[0].alamat %></textarea>
+    </div>
+
+    <div class="mb10">
+        <label>Jabatan</label>
+        <select name="add_jabatan">
+            <option value="">-- pilih --</option>
+            <% for( let i = 0; i < listJabatan.length; i++ ) { %>
+                <option value="<%= listJabatan[i].id %>" <%= (data_karyawan[0].jabatan_id == listJabatan[i].id) ? 'selected' : '' %>>
+                    <%= listJabatan[i].nama %>
+                </option>
+            <% } %>
+        </select>
+    </div>
+
+    <div class="mb10">
+        <label>Departemen</label>
+        <select name="add_departemen">
+            <option value="">-- pilih --</option>
+            <% for( let i = 0; i < listDepartemen.length; i++ ) { %>
+                <option value="<%= listDepartemen[i].id %>" <%= (data_karyawan[0].section_id == listDepartemen[i].id) ? 'selected' : '' %>>
+                    <%= listDepartemen[i].nama %>
+                </option>
+            <% } %>
+        </select>
+    </div>
+
+    <div class="mb10">
+        <label>Agama</label>
+        <select name="add_agama">
+            <option value="">-- pilih --</option>
+            <% for( let i = 0; i < listAgama.length; i++ ) { %>
+                <option value="<%= listAgama[i].id %>" <%= (data_karyawan[0].agama_id == listAgama[i].id) ? 'selected' : '' %>>
+                    <%= listAgama[i].nama %>
+                </option>
+            <% } %>
+        </select>
+    </div>
+
+    <button type="submit">Update</button>
+
+</form>

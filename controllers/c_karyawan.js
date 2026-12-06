@@ -90,5 +90,14 @@ module.exports =
         }
     },
 
-
+edit: async (req,res)=>{
+        let id_kry = req.params.id_kry
+        res.render('karyawan/form-edit', {
+            data_karyawan   : await m_karyawan.ambilData_1karyawan(id_kry),
+            listJabatan     : await m_jabatan.ambilJabatan(),
+            listDepartemen  : await m_departemen.ambilDepartemen(),
+            listAgama       : await m_agama.ambilAgama(),
+            moment          : moment,
+        })
+    },
 }

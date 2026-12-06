@@ -16,6 +16,7 @@ app.get('/karyawan/detail/:id_kry', c_karyawan.detail)
 app.get('/karyawan/tambah', c_karyawan.tambah)
 app.post('/karyawan/proses-insert', c_karyawan.proses_insert)
 app.get('/karyawan/hapus/:id_kry', c_karyawan.hapus)
+app.get('/karyawan/edit/:id_kry', c_karyawan.edit)
 
 app.listen(port, () => {
     console.log(`Example app listening on port ${port}`)
